@@ -1,0 +1,195 @@
+
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>時間減法工具｜5:40 與 4:10</title>
+  <meta name="description" content="輸入像 1821（=18:21）或 18:21，快速減去 5:40 或 4:10。支援單筆與批次換算，手機友好，離線可用。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏱️</text></svg>">
+  <style>
+    :root{
+      --bg:#f7f7f9; --card:#fff; --text:#222; --muted:#666; --line:#e6e6ee;
+      --ok:#0b6b00; --bad:#b00020; --brand:#4453ff;
+    }
+    html,body{height:100%}
+    body{font-family: system-ui, -apple-system, "Noto Sans TC", Segoe UI, Roboto, Arial, sans-serif; margin:0; color:var(--text); background:var(--bg)}
+    .wrap{max-width:900px; margin:0 auto; padding:20px}
+    .hero{display:flex; gap:12px; align-items:center; margin-bottom:8px}
+    .hero .logo{font-size:26px}
+    h1{font-size:1.5rem; margin:0}
+    .card{background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.05); padding:18px; margin-top:14px}
+    .hint{color:var(--muted); font-size:.95rem}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, monospace}
+    .row{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0}
+    input, textarea{font-size:1rem; padding:10px 12px; border-radius:10px; border:1px solid #ccc; outline: none}
+    input{width:210px}
+    textarea{width:100%; min-height:120px; resize:vertical}
+    button{font-size:1rem; padding:10px 14px; border-radius:10px; border:1px solid #ccc; background:#fff; cursor:pointer}
+    button.action{background:var(--brand); color:#fff; border-color:var(--brand)}
+    .out{font-weight:700; font-size:1.15rem; padding:6px 10px; min-width:120px; display:inline-block; border-radius:8px; background:#f0f2ff}
+    .ok{color:var(--ok)} .neg{color:var(--bad)}
+    .split{display:grid; grid-template-columns: 1fr; gap:12px}
+    @media(min-width:720px){ .split{grid-template-columns: 1fr 1fr} }
+    .hr{border-top:1px dashed var(--line); margin:14px 0}
+    .footer{color:var(--muted); font-size:.9rem; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+    .small{font-size:.9rem; color:var(--muted)}
+    .pill{display:inline-block; background:#eef0f8; padding:3px 8px; border-radius:999px; font-size:.85rem}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="logo">⏱️</div>
+      <h1>時間減法工具｜5:40 與 4:10</h1>
+      <span class="pill">可離線</span>
+    </div>
+    <div class="hint">輸入 <span class="mono">1821</span>（= <span class="mono">18:21</span>）或 <span class="mono">18:21</span>。支援 1～4 位數（如 <span class="mono">59</span> → <span class="mono">0:59</span>、<span class="mono">821</span> → <span class="mono">8:21</span>）。</div>
+
+    <div class="card split">
+      <div>
+        <h3>減去 <span class="mono">5:40</span>（欄位 1）</h3>
+        <div class="row">
+          <input id="inp1" placeholder="例如：1821 或 18:21">
+          <button id="go1" class="action">計算</button>
+          <span id="out1" class="out">—</span>
+        </div>
+      </div>
+
+      <div>
+        <h3>減去 <span class="mono">5:40</span>（欄位 2）</h3>
+        <div class="row">
+          <input id="inp2" placeholder="例如：1821 或 18:21">
+          <button id="go2" class="action">計算</button>
+          <span id="out2" class="out">—</span>
+        </div>
+      </div>
+
+      <div>
+        <h3>減去 <span class="mono">4:10</span>（欄位 3）</h3>
+        <div class="row">
+          <input id="inp3" placeholder="例如：1821 或 18:21">
+          <button id="go3" class="action">計算</button>
+          <span id="out3" class="out">—</span>
+        </div>
+      </div>
+
+      <div>
+        <h3>快速工具</h3>
+        <div class="row">
+          <button id="clearAll">一鍵清除</button>
+          <button id="share">分享頁面</button>
+        </div>
+        <div class="small">分享鍵支援 iOS/Android/桌面最新瀏覽器。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>批次換算</h3>
+      <div class="hint">每行一筆，或用空白/逗號分隔，支援 <span class="mono">1821</span> 或 <span class="mono">18:21</span>。</div>
+      <div class="row">
+        <textarea id="batchInput" placeholder="例如：1821, 17:03, 59, 821"></textarea>
+      </div>
+      <div class="row">
+        <button id="batch540" class="action">全部 - 5:40</button>
+        <button id="batch410" class="action">全部 - 4:10</button>
+        <button id="copyBatch">複製結果</button>
+      </div>
+      <div class="row">
+        <textarea id="batchOutput" placeholder="結果會顯示在這裡" readonly></textarea>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>Made for Cico · 也歡迎分享給朋友</div>
+      <div class="small">錯誤輸入會提示「格式不對」；若結果 &lt; 0，會顯示負號（例：<span class="mono">3:00 - 5:40 = -2:40</span>）。</div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  function parseInput(s){
+    s=(s||"").trim();
+    if(!s) return null;
+    if(s.includes(":")){
+      const [m,x]=s.split(":");
+      if(!/^\d+$/.test(m)||!/^\d+$/.test(x)) return null;
+      const mm=parseInt(m,10), ss=parseInt(x,10);
+      if(ss>=60) return null;
+      return mm*60+ss;
+    }else{
+      if(!/^\d{1,4}$/.test(s)) return null;
+      const num=parseInt(s,10);
+      if(s.length<=2) return num;
+      const ss=num%100, mm=Math.floor(num/100);
+      if(ss>=60) return null;
+      return mm*60+ss;
+    }
+  }
+  function fmt(sec){
+    const sign=sec<0?"-":"";
+    const a=Math.abs(sec);
+    const mm=Math.floor(a/60);
+    const ss=a%60;
+    return sign+mm.toString()+":"+(ss<10?"0":"")+ss.toString();
+  }
+  function bind(id, minusSec){
+    const inp=document.getElementById("inp"+id);
+    const out=document.getElementById("out"+id);
+    const go=document.getElementById("go"+id);
+    function compute(){
+      const total=parseInput(inp.value);
+      if(total==null){ out.textContent="格式不對"; out.className="out neg"; return; }
+      const res=total-minusSec;
+      out.textContent=fmt(res);
+      out.className="out "+(res<0?"neg":"ok");
+    }
+    go.addEventListener("click", compute);
+    inp.addEventListener("keydown", e=>{ if(e.key==="Enter") compute(); });
+  }
+  bind(1, 5*60+40);
+  bind(2, 5*60+40);
+  bind(3, 4*60+10);
+
+  document.getElementById("clearAll").addEventListener("click", ()=>{
+    ["inp1","inp2","inp3"].forEach(id=>document.getElementById(id).value="");
+    ["out1","out2","out3"].forEach(id=>{ const el=document.getElementById(id); el.textContent="—"; el.className="out"; });
+    document.getElementById("batchInput").value="";
+    document.getElementById("batchOutput").value="";
+  });
+
+  async function sharePage(){
+    const data={title:document.title, text:"時間減法工具（-5:40 / -4:10）", url:location.href};
+    if(navigator.share){ try{ await navigator.share(data);}catch(e){} }
+    else{ alert("無法呼叫系統分享，請直接複製網址。"); }
+  }
+  document.getElementById("share").addEventListener("click", sharePage);
+
+  function splitList(text){
+    return text.split(/[\s,，、;；]+/).map(s=>s.trim()).filter(Boolean);
+  }
+  function batchCalc(minusSec){
+    const raw=document.getElementById("batchInput").value||"";
+    const parts=splitList(raw);
+    const lines=parts.map(v=>{
+      const t=parseInput(v);
+      if(t==null) return v+" → 格式不對";
+      const res=t-minusSec;
+      return v+" → "+fmt(res);
+    });
+    document.getElementById("batchOutput").value=lines.join("\n");
+  }
+  document.getElementById("batch540").addEventListener("click", ()=>batchCalc(5*60+40));
+  document.getElementById("batch410").addEventListener("click", ()=>batchCalc(4*60+10));
+  document.getElementById("copyBatch").addEventListener("click", async ()=>{
+    const out=document.getElementById("batchOutput");
+    out.select(); out.setSelectionRange(0, out.value.length);
+    try{ await navigator.clipboard.writeText(out.value); alert("已複製結果"); }
+    catch(e){ document.execCommand("copy"); alert("已嘗試複製（若失敗請手動複製）"); }
+  });
+
+  // Simple offline capability hint: this file可直接保存並在任何地方開啟；若上傳到 GitHub Pages/Netlify 將自動可分享。
+})();
+</script>
+</body>
+</html>
